@@ -33,7 +33,7 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_LIBRARY_TESTS],
-  [data_descriptor error io_handle language_entry language_table manifest_resource message_table_resource mui_resource mui_values notify resource resource_item resource_node_entry resource_node_header string_table_resource support table_entry version_information_resource version_values])
+  [data_descriptor error io_handle language_entry language_table manifest_resource message_table_resource mui_resource mui_values notify resource resource_item resource_node_entry resource_node_header stream string_table_resource support table_entry version_information_resource version_values])
 
 RUN_TEST_BINARIES_WITH_INPUT(
   [SKIP_LIBRARY_TESTS],

@@ -187,6 +187,7 @@ wrc_test_notify_SOURCES = \
 	wrc_test_libcerror.h \
 	wrc_test_libwrc.h \
 	wrc_test_macros.h \
+	wrc_test_memory.c wrc_test_memory.h \
 	wrc_test_notify.c \
 	wrc_test_unused.h
 
@@ -195,6 +196,7 @@ wrc_test_notify_LDADD = \
 	@LIBCERROR_LIBADD@
 
 wrc_test_resource_SOURCES = \
+	wrc_test_libbfio.h \
 	wrc_test_libcdata.h \
 	wrc_test_libcerror.h \
 	wrc_test_libwrc.h \
@@ -204,11 +206,19 @@ wrc_test_resource_SOURCES = \
 	wrc_test_unused.h
 
 wrc_test_resource_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
 	../libwrc/libwrc.la \
 	@LIBCERROR_LIBADD@
 
 wrc_test_resource_item_SOURCES = \
+	wrc_test_libbfio.h \
 	wrc_test_libcdata.h \
 	wrc_test_libcerror.h \
 	wrc_test_libwrc.h \
@@ -218,6 +228,13 @@ wrc_test_resource_item_SOURCES = \
 	wrc_test_unused.h
 
 wrc_test_resource_item_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
 	../libwrc/libwrc.la \
 	@LIBCERROR_LIBADD@
@@ -225,6 +242,7 @@ wrc_test_resource_item_LDADD = \
 wrc_test_resource_node_entry_SOURCES = \
 	wrc_test_functions.c wrc_test_functions.h \
 	wrc_test_libbfio.h \
+	wrc_test_libcdata.h \
 	wrc_test_libcerror.h \
 	wrc_test_libwrc.h \
 	wrc_test_macros.h \

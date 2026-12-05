@@ -630,6 +630,519 @@ on_error:
 	return( 0 );
 }
 
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+/* Tests the libwrc_internal_version_information_resource_read_* functions error cases
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_version_information_resource_read_internal(
+     void )
+{
+	uint8_t error_data[ 16 ] = { 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	                             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+	libcerror_error_t *error                                                            = NULL;
+	libwrc_internal_version_information_resource_t *internal_version_information_resource = (libwrc_internal_version_information_resource_t *) 0x12345678UL;
+	ssize_t read_count                                                                  = 0;
+
+	/* Test libwrc_internal_version_information_resource_read_string_file_information error cases
+	 */
+	read_count = libwrc_internal_version_information_resource_read_string_file_information(
+	              NULL,
+	              error_data,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string_file_information(
+	              internal_version_information_resource,
+	              NULL,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string_file_information(
+	              internal_version_information_resource,
+	              error_data,
+	              (size_t) SSIZE_MAX + 1,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string_file_information(
+	              internal_version_information_resource,
+	              error_data,
+	              16,
+	              16,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string_file_information(
+	              internal_version_information_resource,
+	              error_data,
+	              4,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libwrc_internal_version_information_resource_read_string_table error cases
+	 */
+	read_count = libwrc_internal_version_information_resource_read_string_table(
+	              NULL,
+	              error_data,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string_table(
+	              internal_version_information_resource,
+	              NULL,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string_table(
+	              internal_version_information_resource,
+	              error_data,
+	              (size_t) SSIZE_MAX + 1,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string_table(
+	              internal_version_information_resource,
+	              error_data,
+	              16,
+	              16,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string_table(
+	              internal_version_information_resource,
+	              error_data,
+	              4,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libwrc_internal_version_information_resource_read_string error cases
+	 */
+	read_count = libwrc_internal_version_information_resource_read_string(
+	              NULL,
+	              error_data,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string(
+	              internal_version_information_resource,
+	              NULL,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string(
+	              internal_version_information_resource,
+	              error_data,
+	              (size_t) SSIZE_MAX + 1,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string(
+	              internal_version_information_resource,
+	              error_data,
+	              16,
+	              16,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_string(
+	              internal_version_information_resource,
+	              error_data,
+	              4,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libwrc_internal_version_information_resource_read_variable_file_information error cases
+	 */
+	read_count = libwrc_internal_version_information_resource_read_variable_file_information(
+	              NULL,
+	              error_data,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_variable_file_information(
+	              internal_version_information_resource,
+	              NULL,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_variable_file_information(
+	              internal_version_information_resource,
+	              error_data,
+	              (size_t) SSIZE_MAX + 1,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_variable_file_information(
+	              internal_version_information_resource,
+	              error_data,
+	              16,
+	              16,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_variable_file_information(
+	              internal_version_information_resource,
+	              error_data,
+	              4,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libwrc_internal_version_information_resource_read_variable error cases
+	 */
+	read_count = libwrc_internal_version_information_resource_read_variable(
+	              NULL,
+	              error_data,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_variable(
+	              internal_version_information_resource,
+	              NULL,
+	              16,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_variable(
+	              internal_version_information_resource,
+	              error_data,
+	              (size_t) SSIZE_MAX + 1,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_variable(
+	              internal_version_information_resource,
+	              error_data,
+	              16,
+	              16,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_internal_version_information_resource_read_variable(
+	              internal_version_information_resource,
+	              error_data,
+	              4,
+	              0,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -660,6 +1173,14 @@ int main(
 	WRC_TEST_RUN(
 	 "libwrc_version_information_resource_read",
 	 wrc_test_version_information_resource_read );
+
+#if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+	WRC_TEST_RUN(
+	 "libwrc_internal_version_information_resource_read",
+	 wrc_test_version_information_resource_read_internal );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

@@ -25,11 +25,23 @@
 #include <stdlib.h>
 #endif
 
-#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
-#define __USE_GNU
-#include <dlfcn.h>
-#undef __USE_GNU
+#if defined( HAVE_STDIO_H ) || defined( WINAPI )
+#include <stdio.h>
 #endif
+
+#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
+#if !defined( __USE_GNU )
+#define __USE_GNU
+#define WRC_TEST_DEFINITION_GNU
+#endif
+
+#include <dlfcn.h>
+
+#if defined( WRC_TEST_DEFINITION_GNU )
+#undef __USE_GNU
+#undef WRC_TEST_DEFINITION_GNU
+#endif
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
 
 #include "wrc_test_memory.h"
 
@@ -193,6 +205,86 @@ void *realloc(
 	       size );
 
 	return( ptr );
+}
+
+static FILE *(*wrc_test_real_fopen)(const char *, const char *) = NULL;
+int wrc_test_fopen_attempts_before_fail                          = -1;
+
+/* Custom fopen for testing file stream open error cases
+ * Note this function might fail if compiled with optimization
+ * Returns a file stream or NULL
+ */
+FILE *fopen(
+       const char *filename,
+       const char *mode )
+{
+	FILE *stream = NULL;
+
+	if( wrc_test_real_fopen == NULL )
+	{
+		wrc_test_real_fopen = dlsym(
+		                       RTLD_NEXT,
+		                       "fopen" );
+
+		if( wrc_test_real_fopen == NULL )
+		{
+			return( NULL );
+		}
+	}
+	if( wrc_test_fopen_attempts_before_fail == 0 )
+	{
+		wrc_test_fopen_attempts_before_fail = -1;
+
+		return( NULL );
+	}
+	else if( wrc_test_fopen_attempts_before_fail > 0 )
+	{
+		wrc_test_fopen_attempts_before_fail--;
+	}
+	stream = wrc_test_real_fopen(
+	          filename,
+	          mode );
+
+	return( stream );
+}
+
+static int (*wrc_test_real_fclose)(FILE *) = NULL;
+int wrc_test_fclose_attempts_before_fail   = -1;
+
+/* Custom fclose for testing file stream close error cases
+ * Note this function might fail if compiled with optimization
+ * Returns 0 if successful or EOF if not
+ */
+int fclose(
+     FILE *stream )
+{
+	int result = 0;
+
+	if( wrc_test_real_fclose == NULL )
+	{
+		wrc_test_real_fclose = dlsym(
+		                        RTLD_NEXT,
+		                        "fclose" );
+
+		if( wrc_test_real_fclose == NULL )
+		{
+			return( EOF );
+		}
+	}
+	if( wrc_test_fclose_attempts_before_fail == 0 )
+	{
+		wrc_test_fclose_attempts_before_fail = -1;
+
+		return( EOF );
+	}
+	else if( wrc_test_fclose_attempts_before_fail > 0 )
+	{
+		wrc_test_fclose_attempts_before_fail--;
+	}
+	result = wrc_test_real_fclose(
+	          stream );
+
+	return( result );
 }
 
 #endif /* defined( HAVE_WRC_TEST_MEMORY ) */

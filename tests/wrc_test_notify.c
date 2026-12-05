@@ -30,6 +30,7 @@
 #include "wrc_test_libcerror.h"
 #include "wrc_test_libwrc.h"
 #include "wrc_test_macros.h"
+#include "wrc_test_memory.h"
 #include "wrc_test_unused.h"
 
 /* Tests the libwrc_notify_set_verbose function
@@ -52,8 +53,13 @@ int wrc_test_notify_set_verbose(
 int wrc_test_notify_set_stream(
      void )
 {
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error        = NULL;
+	int result                      = 0;
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+	int number_of_fclose_fail_tests = 1;
+	int test_number                 = 0;
+#endif
 
 	/* Test regular cases
 	 */
@@ -72,7 +78,62 @@ int wrc_test_notify_set_stream(
 
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_fclose_fail_tests;
+	     test_number++ )
+	{
+		/* Test libwrc_notify_set_stream with fclose failing
+		 */
+		result = libwrc_notify_stream_open(
+		          "notify_stream.log",
+		          &error );
+
+		if( result != 1 )
+		{
+			wrc_test_fclose_attempts_before_fail = -1;
+
+			goto on_error;
+		}
+
+		wrc_test_fclose_attempts_before_fail = test_number;
+
+		result = libwrc_notify_set_stream(
+		          stderr,
+		          &error );
+
+		if( wrc_test_fclose_attempts_before_fail != -1 )
+		{
+			wrc_test_fclose_attempts_before_fail = -1;
+		}
+		else
+		{
+			WRC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			WRC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		/* Clean up the open notification stream
+		 */
+		result = libwrc_notify_stream_close(
+		          &error );
+
+		if( result != 0 )
+		{
+			wrc_test_fclose_attempts_before_fail = -1;
+
+			goto on_error;
+		}
+	}
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
 
 	return( 1 );
 
@@ -91,8 +152,13 @@ on_error:
 int wrc_test_notify_stream_open(
      void )
 {
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error       = NULL;
+	int result                     = 0;
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+	int number_of_fopen_fail_tests = 1;
+	int test_number                = 0;
+#endif
 
 	/* Test regular cases
 	 */
@@ -127,6 +193,41 @@ int wrc_test_notify_stream_open(
 	libcerror_error_free(
 	 &error );
 
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_fopen_fail_tests;
+	     test_number++ )
+	{
+		/* Test libwrc_notify_stream_open with fopen failing
+		 */
+		wrc_test_fopen_attempts_before_fail = test_number;
+
+		result = libwrc_notify_stream_open(
+		          "notify_stream.log",
+		          &error );
+
+		if( wrc_test_fopen_attempts_before_fail != -1 )
+		{
+			wrc_test_fopen_attempts_before_fail = -1;
+		}
+		else
+		{
+			WRC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			WRC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
+
 	/* Clean up
 	 */
 	result = libwrc_notify_stream_close(
@@ -158,8 +259,13 @@ on_error:
 int wrc_test_notify_stream_close(
      void )
 {
-	libcerror_error_t *error = NULL;
-	int result               = 0;
+	libcerror_error_t *error        = NULL;
+	int result                      = 0;
+
+#if defined( HAVE_WRC_TEST_MEMORY )
+	int number_of_fclose_fail_tests = 1;
+	int test_number                 = 0;
+#endif
 
 	/* Test regular cases
 	 */
@@ -177,7 +283,61 @@ int wrc_test_notify_stream_close(
 
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+#if defined( HAVE_WRC_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_fclose_fail_tests;
+	     test_number++ )
+	{
+		/* Test libwrc_notify_stream_close with fclose failing
+		 */
+		result = libwrc_notify_stream_open(
+		          "notify_stream.log",
+		          &error );
+
+		if( result != 1 )
+		{
+			wrc_test_fclose_attempts_before_fail = -1;
+
+			goto on_error;
+		}
+
+		wrc_test_fclose_attempts_before_fail = test_number;
+
+		result = libwrc_notify_stream_close(
+		          &error );
+
+		if( wrc_test_fclose_attempts_before_fail != -1 )
+		{
+			wrc_test_fclose_attempts_before_fail = -1;
+		}
+		else
+		{
+			WRC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			WRC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+		/* Clean up the open notification stream
+		 */
+		result = libwrc_notify_stream_close(
+		          &error );
+
+		if( result != 0 )
+		{
+			wrc_test_fclose_attempts_before_fail = -1;
+
+			goto on_error;
+		}
+	}
+#endif /* defined( HAVE_WRC_TEST_MEMORY ) */
 
 	return( 1 );
 

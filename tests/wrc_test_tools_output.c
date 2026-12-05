@@ -23,7 +23,9 @@
 #include <file_stream.h>
 #include <types.h>
 
+#if defined( HAVE_STDIO_H ) || defined( WINAPI )
 #include <stdio.h>
+#endif
 
 #if defined( HAVE_IO_H ) || defined( WINAPI )
 #include <io.h>

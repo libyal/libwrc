@@ -77,7 +77,7 @@ int libwrc_error_sprint(
  */
 int libwrc_error_backtrace_fprint(
      libwrc_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

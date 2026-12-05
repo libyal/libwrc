@@ -281,9 +281,9 @@ on_error:
 int wrc_test_resource_node_header_read_data(
      void )
 {
-	libcerror_error_t *error                           = NULL;
+	libcerror_error_t *error                            = NULL;
 	libwrc_resource_node_header_t *resource_node_header = NULL;
-	int result                                         = 0;
+	int result                                          = 0;
 
 	/* Initialize test
 	 */

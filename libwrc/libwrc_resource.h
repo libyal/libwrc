@@ -59,7 +59,7 @@ struct libwrc_internal_resource
 
 	/* The resource value
 	 */
-        intptr_t *value;
+	intptr_t *value;
 
 	/* The resource free value function
 	 */

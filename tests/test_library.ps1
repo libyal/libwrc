@@ -1,6 +1,6 @@
 # Tests library functions and types.
 
-$LibraryTests = "data_descriptor error io_handle language_entry language_table manifest_resource message_table_resource mui_resource mui_values notify resource resource_item resource_node_entry resource_node_header string_table_resource support table_entry version_information_resource version_values"
+$LibraryTests = "data_descriptor error io_handle language_entry language_table manifest_resource message_table_resource mui_resource mui_values notify resource resource_item resource_node_entry resource_node_header stream string_table_resource support table_entry version_information_resource version_values"
 $LibraryTestsWithInput = "stream"
 $OptionSets = "virtual_address" -split " "
 

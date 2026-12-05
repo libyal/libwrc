@@ -21,12 +21,14 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
+#include "wrc_test_libbfio.h"
 #include "wrc_test_libcdata.h"
 #include "wrc_test_libcerror.h"
 #include "wrc_test_libwrc.h"
@@ -35,6 +37,7 @@
 #include "wrc_test_unused.h"
 
 #include "../libwrc/libwrc_data_descriptor.h"
+#include "../libwrc/libwrc_io_handle.h"
 #include "../libwrc/libwrc_libcdata.h"
 #include "../libwrc/libwrc_resource_item.h"
 #include "../libwrc/libwrc_resource_node_entry.h"
@@ -576,7 +579,30 @@ int wrc_test_resource_item_get_utf8_name(
 	 "error",
 	 error );
 
-/* TODO compare name */
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "utf8_name[ 0 ]",
+	 utf8_name[ 0 ],
+	 (uint8_t) 't' );
+
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "utf8_name[ 1 ]",
+	 utf8_name[ 1 ],
+	 (uint8_t) 'e' );
+
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "utf8_name[ 2 ]",
+	 utf8_name[ 2 ],
+	 (uint8_t) 's' );
+
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "utf8_name[ 3 ]",
+	 utf8_name[ 3 ],
+	 (uint8_t) 't' );
+
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "utf8_name[ 4 ]",
+	 utf8_name[ 4 ],
+	 (uint8_t) 0 );
 
 	/* Test error cases
 	 */
@@ -769,7 +795,30 @@ int wrc_test_resource_item_get_utf16_name(
 	 "error",
 	 error );
 
-/* TODO compare name */
+	WRC_TEST_ASSERT_EQUAL_UINT16(
+	 "utf16_name[ 0 ]",
+	 utf16_name[ 0 ],
+	 (uint16_t) 0x74 /* t */ );
+
+	WRC_TEST_ASSERT_EQUAL_UINT16(
+	 "utf16_name[ 1 ]",
+	 utf16_name[ 1 ],
+	 (uint16_t) 0x65 /* e */ );
+
+	WRC_TEST_ASSERT_EQUAL_UINT16(
+	 "utf16_name[ 2 ]",
+	 utf16_name[ 2 ],
+	 (uint16_t) 0x73 /* s */ );
+
+	WRC_TEST_ASSERT_EQUAL_UINT16(
+	 "utf16_name[ 3 ]",
+	 utf16_name[ 3 ],
+	 (uint16_t) 0x74 /* t */ );
+
+	WRC_TEST_ASSERT_EQUAL_UINT16(
+	 "utf16_name[ 4 ]",
+	 utf16_name[ 4 ],
+	 (uint16_t) 0x0000 );
 
 	/* Test error cases
 	 */
@@ -1205,6 +1254,448 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libwrc_resource_item_seek_offset function
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_resource_item_seek_offset(
+     libwrc_resource_item_t *resource_item )
+{
+	libcerror_error_t *error = NULL;
+	off64_t new_position     = -1;
+
+	/* Test regular cases
+	 */
+	new_position = libwrc_resource_item_seek_offset(
+	                resource_item,
+	                0,
+	                SEEK_SET,
+	                &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT64(
+	 "new_position",
+	 new_position,
+	 (int64_t) 0 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	new_position = libwrc_resource_item_seek_offset(
+	                resource_item,
+	                4,
+	                SEEK_CUR,
+	                &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT64(
+	 "new_position",
+	 new_position,
+	 (int64_t) 4 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	new_position = libwrc_resource_item_seek_offset(
+	                resource_item,
+	                -2,
+	                SEEK_END,
+	                &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT64(
+	 "new_position",
+	 new_position,
+	 (int64_t) 1022 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	new_position = libwrc_resource_item_seek_offset(
+	                resource_item,
+	                10,
+	                99999999,
+	                &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT64(
+	 "new_position",
+	 new_position,
+	 (int64_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	new_position = libwrc_resource_item_seek_offset(
+	                resource_item,
+	                -1,
+	                SEEK_SET,
+	                &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT64(
+	 "new_position",
+	 new_position,
+	 (int64_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	new_position = libwrc_resource_item_seek_offset(
+	                NULL,
+	                0,
+	                SEEK_SET,
+	                &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT64(
+	 "new_position",
+	 new_position,
+	 (int64_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Reset the current offset
+	 */
+	new_position = libwrc_resource_item_seek_offset(
+	                resource_item,
+	                0,
+	                SEEK_SET,
+	                &error );
+
+	if( new_position != 0 )
+	{
+		goto on_error;
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libwrc_resource_item_read_buffer function
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_resource_item_read_buffer(
+     libwrc_resource_item_t *resource_item )
+{
+	uint8_t buffer[ 16 ];
+
+	libcerror_error_t *error = NULL;
+	off64_t new_position     = -1;
+	size_t buffer_index      = 0;
+	size_t expected_offset   = 0;
+	ssize_t read_count       = -1;
+
+	/* Test regular cases
+	 */
+	read_count = libwrc_resource_item_read_buffer(
+	              resource_item,
+	              buffer,
+	              10,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 10 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( buffer_index = 0;
+	     buffer_index < 10;
+	     buffer_index++ )
+	{
+		expected_offset = buffer_index;
+
+		WRC_TEST_ASSERT_EQUAL_UINT8(
+		 "buffer",
+		 buffer[ buffer_index ],
+		 (uint8_t) expected_offset );
+	}
+	/* Read at EOF
+	 */
+	new_position = libwrc_resource_item_seek_offset(
+	                resource_item,
+	                1024,
+	                SEEK_SET,
+	                &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT64(
+	 "new_position",
+	 new_position,
+	 (int64_t) 1024 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	read_count = libwrc_resource_item_read_buffer(
+	              resource_item,
+	              buffer,
+	              10,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 0 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	read_count = libwrc_resource_item_read_buffer(
+	              NULL,
+	              buffer,
+	              10,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_resource_item_read_buffer(
+	              resource_item,
+	              NULL,
+	              10,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_resource_item_read_buffer(
+	              resource_item,
+	              buffer,
+	              (size_t) SSIZE_MAX + 1,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	new_position = libwrc_resource_item_seek_offset(
+	                resource_item,
+	                0,
+	                SEEK_SET,
+	                &error );
+
+	if( new_position == -1 )
+	{
+		goto on_error;
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libwrc_resource_item_read_buffer_at_offset function
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_resource_item_read_buffer_at_offset(
+     libwrc_resource_item_t *resource_item )
+{
+	uint8_t buffer[ 16 ];
+
+	libcerror_error_t *error = NULL;
+	off64_t new_position     = -1;
+	ssize_t read_count       = -1;
+
+	/* Test regular cases
+	 */
+	read_count = libwrc_resource_item_read_buffer_at_offset(
+	              resource_item,
+	              buffer,
+	              4,
+	              100,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 4 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ 0 ]",
+	 buffer[ 0 ],
+	 0x64 );
+
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ 1 ]",
+	 buffer[ 1 ],
+	 0x65 );
+
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ 2 ]",
+	 buffer[ 2 ],
+	 0x66 );
+
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ 3 ]",
+	 buffer[ 3 ],
+	 0x67 );
+
+	read_count = libwrc_resource_item_read_buffer_at_offset(
+	              resource_item,
+	              buffer,
+	              4,
+	              1022,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 2 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ 0 ]",
+	 buffer[ 0 ],
+	 0xfe );
+
+	WRC_TEST_ASSERT_EQUAL_UINT8(
+	 "buffer[ 1 ]",
+	 buffer[ 1 ],
+	 0xff );
+
+	/* Test error cases
+	 */
+	read_count = libwrc_resource_item_read_buffer_at_offset(
+	              NULL,
+	              buffer,
+	              4,
+	              100,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_resource_item_read_buffer_at_offset(
+	              resource_item,
+	              NULL,
+	              4,
+	              100,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	read_count = libwrc_resource_item_read_buffer_at_offset(
+	              resource_item,
+	              buffer,
+	              4,
+	              -1,
+	              &error );
+
+	WRC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	new_position = libwrc_resource_item_seek_offset(
+	                resource_item,
+	                0,
+	                SEEK_SET,
+	                &error );
+
+	if( new_position == -1 )
+	{
+		goto on_error;
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -1219,11 +1710,16 @@ int main(
 {
 #if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
 
+	libbfio_handle_t *data_file_io_handle             = NULL;
 	libcdata_tree_node_t *resource_node               = NULL;
 	libcerror_error_t *error                          = NULL;
 	libwrc_data_descriptor_t *data_descriptor         = NULL;
+	libwrc_io_handle_t *io_handle                     = NULL;
 	libwrc_resource_item_t *resource_item             = NULL;
+	libwrc_resource_item_t *resource_read_item        = NULL;
 	libwrc_resource_node_entry_t *resource_node_entry = NULL;
+	uint8_t *data                                     = NULL;
+	int data_index                                    = 0;
 	int result                                        = 0;
 
 #endif /* defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT ) */
@@ -1435,6 +1931,179 @@ int main(
 	 wrc_test_resource_item_get_sub_item_by_index,
 	 resource_item );
 
+	/* Initialize data for tests
+	 */
+	data = (uint8_t *) memory_allocate(
+	                    1024 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "data",
+	 data );
+
+	for( data_index = 0;
+	     data_index < 1024;
+	     data_index++ )
+	{
+		data[ data_index ] = (uint8_t) data_index;
+	}
+	result = libbfio_memory_range_initialize(
+	          &data_file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "data_file_io_handle",
+	 data_file_io_handle );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_memory_range_set(
+	          data_file_io_handle,
+	          data,
+	          1024,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_open(
+	          data_file_io_handle,
+	          LIBBFIO_OPEN_READ,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "io_handle",
+	 io_handle );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	io_handle->virtual_address = 0x00005000UL;
+
+	result = libwrc_resource_item_initialize(
+	          &resource_read_item,
+	          io_handle,
+	          data_file_io_handle,
+	          resource_node,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "resource_read_item",
+	 resource_read_item );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_resource_item_seek_offset",
+	 wrc_test_resource_item_seek_offset,
+	 resource_read_item );
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_resource_item_read_buffer",
+	 wrc_test_resource_item_read_buffer,
+	 resource_read_item );
+
+	WRC_TEST_RUN_WITH_ARGS(
+	 "libwrc_resource_item_read_buffer_at_offset",
+	 wrc_test_resource_item_read_buffer_at_offset,
+	 resource_read_item );
+
+	/* Clean up the data read resources
+	 */
+	result = libwrc_resource_item_free(
+	          &resource_read_item,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "resource_read_item",
+	 resource_read_item );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &data_file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "data_file_io_handle",
+	 data_file_io_handle );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "io_handle",
+	 io_handle );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	memory_free(
+	 data );
+
+	data = NULL;
+
 	/* Clean up
 	 */
 	result = libwrc_resource_item_free(
@@ -1483,6 +2152,29 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	if( resource_read_item != NULL )
+	{
+		libwrc_resource_item_free(
+		 &resource_read_item,
+		 NULL );
+	}
+	if( data_file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &data_file_io_handle,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libwrc_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( data != NULL )
+	{
+		memory_free(
+		 data );
 	}
 	if( resource_item != NULL )
 	{

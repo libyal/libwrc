@@ -29,6 +29,7 @@
 
 #include "wrc_test_functions.h"
 #include "wrc_test_libbfio.h"
+#include "wrc_test_libcdata.h"
 #include "wrc_test_libcerror.h"
 #include "wrc_test_libwrc.h"
 #include "wrc_test_macros.h"
@@ -41,6 +42,400 @@ uint8_t wrc_test_resource_node_entry_data1[ 8 ] = {
 	0x06, 0x00, 0x00, 0x00, 0x28, 0x00, 0x00, 0x80 };
 
 #if defined( __GNUC__ ) && !defined( LIBWRC_DLL_IMPORT )
+
+/* Tests the libwrc_resource_node_entry_compare function
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_resource_node_entry_compare(
+     void )
+{
+	libcerror_error_t *error                                 = NULL;
+	libwrc_resource_node_entry_t *first_resource_node_entry  = NULL;
+	libwrc_resource_node_entry_t *second_resource_node_entry = NULL;
+	int result                                               = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_resource_node_entry_initialize(
+	          &first_resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "first_resource_node_entry",
+	 first_resource_node_entry );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_resource_node_entry_initialize(
+	          &second_resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "second_resource_node_entry",
+	 second_resource_node_entry );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	first_resource_node_entry->identifier  = 1;
+	second_resource_node_entry->identifier = 2;
+
+	result = libwrc_resource_node_entry_compare(
+	          first_resource_node_entry,
+	          second_resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_LESS );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	first_resource_node_entry->identifier  = 2;
+	second_resource_node_entry->identifier = 1;
+
+	result = libwrc_resource_node_entry_compare(
+	          first_resource_node_entry,
+	          second_resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_GREATER );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	first_resource_node_entry->identifier  = 2;
+	second_resource_node_entry->identifier = 2;
+
+	result = libwrc_resource_node_entry_compare(
+	          first_resource_node_entry,
+	          second_resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_EQUAL );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libwrc_resource_node_entry_compare(
+	          NULL,
+	          second_resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_resource_node_entry_compare(
+	          first_resource_node_entry,
+	          NULL,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libwrc_resource_node_entry_free(
+	          &second_resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "second_resource_node_entry",
+	 second_resource_node_entry );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_resource_node_entry_free(
+	          &first_resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "first_resource_node_entry",
+	 first_resource_node_entry );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( second_resource_node_entry != NULL )
+	{
+		libwrc_resource_node_entry_free(
+		 &second_resource_node_entry,
+		 NULL );
+	}
+	if( first_resource_node_entry != NULL )
+	{
+		libwrc_resource_node_entry_free(
+		 &first_resource_node_entry,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libwrc_resource_node_entry_read_name_file_io_handle function
+ * Returns 1 if successful or 0 if not
+ */
+int wrc_test_resource_node_entry_read_name_file_io_handle(
+     void )
+{
+	uint8_t name_data[ 10 ] = { 0x04, 0x00, 't', 0x00, 'e', 0x00, 's', 0x00, 't', 0x00 };
+
+	libbfio_handle_t *file_io_handle                  = NULL;
+	libcerror_error_t *error                          = NULL;
+	libwrc_resource_node_entry_t *resource_node_entry = NULL;
+	int result                                        = 0;
+
+	/* Initialize test
+	 */
+	result = libwrc_resource_node_entry_initialize(
+	          &resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "resource_node_entry",
+	 resource_node_entry );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = wrc_test_open_file_io_handle(
+	          &file_io_handle,
+	          name_data,
+	          10,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test unnamed entry (returns 0)
+	 */
+	resource_node_entry->identifier = 0x00000006UL;
+
+	result = libwrc_resource_node_entry_read_name_file_io_handle(
+	          resource_node_entry,
+	          file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test named entry (returns 1)
+	 */
+	resource_node_entry->identifier = 0x80000000UL;
+
+	result = libwrc_resource_node_entry_read_name_file_io_handle(
+	          resource_node_entry,
+	          file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libwrc_resource_node_entry_read_name_file_io_handle(
+	          NULL,
+	          file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libwrc_resource_node_entry_read_name_file_io_handle(
+	          resource_node_entry,
+	          NULL,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test reading past end of data
+	 */
+	resource_node_entry->identifier = 0x80000008UL;
+
+	result = libwrc_resource_node_entry_read_name_file_io_handle(
+	          resource_node_entry,
+	          file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	WRC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = wrc_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libwrc_resource_node_entry_free(
+	          &resource_node_entry,
+	          &error );
+
+	WRC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "resource_node_entry",
+	 resource_node_entry );
+
+	WRC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	if( resource_node_entry != NULL )
+	{
+		libwrc_resource_node_entry_free(
+		 &resource_node_entry,
+		 NULL );
+	}
+	return( 0 );
+}
 
 /* Tests the libwrc_resource_node_entry_initialize function
  * Returns 1 if successful or 0 if not
@@ -1353,7 +1748,13 @@ int main(
 	 "libwrc_resource_node_entry_read_file_io_handle",
 	 wrc_test_resource_node_entry_read_file_io_handle );
 
-	/* TODO: add tests for libwrc_resource_node_entry_read_name_file_io_handle */
+	WRC_TEST_RUN(
+	 "libwrc_resource_node_entry_compare",
+	 wrc_test_resource_node_entry_compare );
+
+	WRC_TEST_RUN(
+	 "libwrc_resource_node_entry_read_name_file_io_handle",
+	 wrc_test_resource_node_entry_read_name_file_io_handle );
 
 	WRC_TEST_RUN(
 	 "libwrc_resource_node_entry_set_name_string",
